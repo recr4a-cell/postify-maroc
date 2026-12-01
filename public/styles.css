@@ -132,3 +132,6 @@ button.big:hover, a.big:hover { background: #eef6f3; }
 .gen-box label[for=ai-desc] { font-weight: 700; }
 .small-seg span { padding: .35rem .7rem; font-size: .85rem; }
 .gen-box .btn { width: 100%; margin: .5rem 0 .2rem; }
+
+.upload-bg { position: relative; width: 100%; margin: .2rem 0; } .upload-bg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#meta-gen { background: #0866ff; border-color: #0866ff; }

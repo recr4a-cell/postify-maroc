@@ -588,6 +588,30 @@
       } catch (e) { console.error(e); showError(e.message || 'وقع مشكل، عاود.'); }
       finally { busy(false); }
     };
+    $('#meta-gen').onclick = async () => {
+      const desc = $('#ai-desc').value.trim();
+      if (!desc) { $('#ai-desc').focus(); return showError('كتب الأول شنو الديكور لي بغيتي.'); }
+      showError('');
+      const style = document.querySelector('input[name=genstyle]:checked').value;
+      const st = document.querySelector(`input[name=style][value=${style}]`); if (st) st.checked = true;
+      const win = window.open('about:blank', '_blank'); // نحلو الصفحة دابا باش المتصفح ما يبلوكيهاش
+      busy(true, 'كنوجدو الطلب…', null);
+      const key = getUserKey();
+      const prompt = 'Imagine ' + await Studio.buildPrompt(desc, style, (t) => (key ? geminiTranslate(t, key).catch(() => freeTranslate(t)) : freeTranslate(t)));
+      busy(false);
+      let copied = false; try { await navigator.clipboard.writeText(prompt); copied = true; } catch {}
+      if (win) win.location = 'https://www.meta.ai/'; else location.href = 'https://www.meta.ai/';
+      toast(copied ? 'الطلب تكوبا ✔ لصقو ف Meta AI' : 'لصق الطلب ف Meta AI');
+      if (!copied) { $('#ai-desc').value = prompt; }
+    };
+    $('#bg-upload').addEventListener('change', async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        if (!Studio.state.cutout) { busy(true, 'كنحيدو الخلفية ديال المنتوج…', null); await Studio.removeBg((t, p) => busy(true, t + '…', p)); }
+        await Studio.useBackground(f); syncStudioUI(); toast('الديكور تحط ✔');
+      } catch (err) { showError(err.message || 'ما قدرناش نقراو هاد الصورة.'); }
+      finally { busy(false); e.target.value = ''; }
+    });
     $('#bg-color').addEventListener('input', (e) => { Studio.state.color = e.target.value; Studio.draw(); });
     $('#auto').onclick = () => { Studio.autoEnhance(); syncStudioUI(); toast('تحسنات التصويرة ✔'); };
     SL.forEach((k) => $('#s-' + k).addEventListener('input', (e) => { Studio.state[k] = +e.target.value; Studio.draw(); }));

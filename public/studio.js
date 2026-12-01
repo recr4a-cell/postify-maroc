@@ -92,6 +92,15 @@
     minimaliste: 'minimalist, plain soft pastel backdrop, lots of empty space, soft even light',
     promotionnel: 'bold vibrant colorful energetic backdrop, high contrast, festive',
   };
+  async function buildPrompt(desc, style, translate) {
+    let scene = desc;
+    if (translate) { try { scene = await translate(desc); } catch (e) { console.warn('translate failed', e); } }
+    return `Professional product photography background: ${scene}. ${STYLE_HINTS[style] || ''}. Empty flat surface in the lower center to place a product, no product, no people, no text, no logo, square 1:1, photorealistic, commercial advertising photo.`;
+  }
+  async function useBackground(file) {
+    const img = await loadImg(URL.createObjectURL(file));
+    S.aiImg = img; S.bg = 'ai'; draw();
+  }
   async function generateFromText(desc, style, translate, onWait) {
     let scene = desc;
     if (translate) { try { scene = await translate(desc); } catch (e) { console.warn('translate failed', e); } }
@@ -217,5 +226,5 @@
     onChange();
   }
 
-  window.Studio = { PRESETS, state: S, init, setSource, removeBg, aiBackground, generateFromText, autoEnhance, draw, canvas: () => canvas };
+  window.Studio = { PRESETS, state: S, init, setSource, removeBg, aiBackground, generateFromText, buildPrompt, useBackground, autoEnhance, draw, canvas: () => canvas };
 })();
