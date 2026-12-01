@@ -127,3 +127,8 @@ button.big:hover, a.big:hover { background: #eef6f3; }
 .manual { margin: .3rem 0; } .manual summary { cursor: pointer; color: var(--green); }
 .byok.done .big-steps, .byok.done .manual { display: none; }
 @media (max-width: 420px) { .big { min-height: 110px; font-size: .9rem; } }
+
+.gen-box textarea { margin: .3rem 0 .5rem; font-family: Cairo, sans-serif; }
+.gen-box label[for=ai-desc] { font-weight: 700; }
+.small-seg span { padding: .35rem .7rem; font-size: .85rem; }
+.gen-box .btn { width: 100%; margin: .5rem 0 .2rem; }

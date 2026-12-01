@@ -530,7 +530,7 @@
     SL.forEach((k) => ($('#s-' + k).value = S[k]));
     $('#s-reflection').checked = S.reflection;
     const cut = !!S.cutout;
-    $('#bg-tools').hidden = !cut; $('#place-tools').hidden = !cut;
+    $('#bg-tools').hidden = false; $('#presets').hidden = !cut; $('#place-tools').hidden = !cut;
     $('#remove-bg').textContent = cut ? '✔ الخلفية تحيدات' : '✂️ حيد الخلفية'; $('#remove-bg').disabled = cut;
     $$('#presets button').forEach((b) => b.setAttribute('aria-pressed', S.bg !== 'original' && S.bg !== 'ai' && b.dataset.p === S.preset));
     $('#color-wrap').hidden = !(S.preset === 'color' && S.bg === 'preset');
@@ -571,6 +571,21 @@
       showError(''); busy(true, 'كنولدو الديكور (حتى 30 ثانية)…', null);
       try { await Studio.aiBackground($('#ai-extra').value.trim()); syncStudioUI(); toast('الديكور واجد ✔'); }
       catch (e) { showError(e.message + ' — تقدر تستعمل الديكورات الجاهزة.'); }
+      finally { busy(false); }
+    };
+    $('#ai-gen').onclick = async () => {
+      const desc = $('#ai-desc').value.trim();
+      if (!desc) { $('#ai-desc').focus(); return showError('كتب الأول شنو الديكور لي بغيتي.'); }
+      showError('');
+      const style = document.querySelector('input[name=genstyle]:checked').value;
+      const st = document.querySelector(`input[name=style][value=${style}]`); if (st) st.checked = true; // نفس الستيل للبوستر
+      try {
+        if (!Studio.state.cutout) { busy(true, 'كنحيدو الخلفية الأول…', null); await Studio.removeBg((t, p) => busy(true, t + '…', p)); }
+        busy(true, 'كنصاوبو الديكور (20-40 ثانية)…', null);
+        const key = getUserKey();
+        await Studio.generateFromText(desc, style, key ? (t) => geminiTranslate(t, key) : null);
+        syncStudioUI(); toast('الديكور واجد ✔');
+      } catch (e) { console.error(e); showError(e.message || 'وقع مشكل، عاود.'); }
       finally { busy(false); }
     };
     $('#bg-color').addEventListener('input', (e) => { Studio.state.color = e.target.value; Studio.draw(); });
@@ -628,6 +643,18 @@ Réponds uniquement en JSON : {"variants":[{"hook":"accroche courte","body":"des
     const v = (parsed.variants || []).slice(0, 3).map((x) => ({ hook: String(x.hook || '').slice(0, 200), body: String(x.body || '').slice(0, 1500), hashtags: d.platform === 'whatsapp' ? [] : (Array.isArray(x.hashtags) ? x.hashtags.slice(0, 15).map(String) : []) })).filter((x) => x.hook || x.body);
     if (!v.length) throw new Error('ما وصلات حتى نسخة');
     return v;
+  }
+  async function geminiTranslate(text, key) {
+    for (const model of ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-flash']) {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Translate this Moroccan darija (or French/Arabic) description of a product photo background into a short, vivid English image-generation description (max 40 words). Describe only the setting, no product. Reply with the description only.\n\n' + text }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 120 } }),
+      });
+      if (!r.ok) continue;
+      const j = await r.json(); const out = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
+      if (out) return out;
+    }
+    throw new Error('translate failed');
   }
   function syncKeyUI() {
     const has = !!getUserKey();

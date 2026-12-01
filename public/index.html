@@ -73,6 +73,19 @@
             <h3>ب. ختار الديكور</h3>
             <div class="presets" id="presets"></div>
             <label id="color-wrap" hidden>اللون<input type="color" id="bg-color" value="#e9c46a" /></label>
+            <div class="ai-box gen-box" id="ai-desc-box">
+              <label for="ai-desc">✍️ كتب بالدارجة شنو الديكور لي بغيتي</label>
+              <textarea id="ai-desc" rows="3" maxlength="300" placeholder="مثلا: طابلة د الخشب قدام البحر ف الصويرة، مع ضو د العشية"></textarea>
+              <div class="seg small-seg" id="gen-style" role="radiogroup" aria-label="الستيل">
+                <label><input type="radio" name="genstyle" value="elegant" /><span>أنيق</span></label>
+                <label><input type="radio" name="genstyle" value="moderne" checked /><span>عصري</span></label>
+                <label><input type="radio" name="genstyle" value="traditionnel" /><span>تقليدي</span></label>
+                <label><input type="radio" name="genstyle" value="minimaliste" /><span>بسيط</span></label>
+                <label><input type="radio" name="genstyle" value="promotionnel" /><span>بروموسيون</span></label>
+              </div>
+              <button class="btn" id="ai-gen" type="button">✨ صاوب الديكور</button>
+              <p class="muted small">كيتصاوب بالذكاء الاصطناعي ديال Pollinations (بلاش، بلا حساب)، وكياخد شي 20 حتى 40 ثانية. المنتوج ديالك كيبقى هو هو. إلا فعلتي «الذكاء الاصطناعي بالحساب ديالك» ف المرحلة 4، كيفهم الدارجة حسن.</p>
+            </div>
             <div class="ai-box" id="ai-bg-box" hidden>
               <label>زيد وصف (اختياري)<input id="ai-extra" maxlength="120" placeholder="مثلا: ورود، ضو د الصباح، طابلة رخام" /></label>
               <button class="btn ghost" id="ai-bg" type="button">✨ ولّد ديكور بالذكاء الاصطناعي</button>

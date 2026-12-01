@@ -84,6 +84,29 @@
     S.aiImg = await loadImg(j.image); S.bg = 'ai'; draw();
   }
 
+  // ---------- ديكور من وصف بالدارجة (Pollinations، بلاش بلا حساب) ----------
+  const STYLE_HINTS = {
+    elegant: 'luxury elegant mood, soft dramatic lighting, deep rich tones with subtle gold accents',
+    moderne: 'modern clean look, bright vivid colors, crisp soft daylight',
+    traditionnel: 'traditional Moroccan riad atmosphere, zellige tiles, carved wood, warm golden light',
+    minimaliste: 'minimalist, plain soft pastel backdrop, lots of empty space, soft even light',
+    promotionnel: 'bold vibrant colorful energetic backdrop, high contrast, festive',
+  };
+  async function generateFromText(desc, style, translate) {
+    let scene = desc;
+    if (translate) { try { scene = await translate(desc); } catch (e) { console.warn('translate failed', e); } }
+    const prompt = `Professional product photography background: ${scene}. ${STYLE_HINTS[style] || ''}. Empty flat surface in the lower center to place a product, no product, no people, no text, no logo, shallow depth of field, photorealistic, high detail, commercial advertising photo.`;
+    const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt.slice(0, 900)) + '?width=1024&height=1024&nologo=true&model=flux&seed=' + Math.floor(Math.random() * 1e6);
+    const img = await new Promise((res, rej) => {
+      const i = new Image(); i.crossOrigin = 'anonymous';
+      const t = setTimeout(() => rej(new Error('الخدمة طولات بزاف، عاود من بعد شوية')), 90000);
+      i.onload = () => { clearTimeout(t); res(i); };
+      i.onerror = () => { clearTimeout(t); rej(new Error('ما قدرناش نصاوبو الديكور دابا (الخدمة مشغولة). تسنى 15 ثانية وعاود')); };
+      i.src = url;
+    });
+    S.aiImg = img; S.bg = 'ai'; draw();
+  }
+
   // ---------- تحسين أوتوماتيكي ----------
   function autoEnhance(redraw = true) {
     const src = S.cutout || S.source; if (!src) return;
@@ -185,5 +208,5 @@
     onChange();
   }
 
-  window.Studio = { PRESETS, state: S, init, setSource, removeBg, aiBackground, autoEnhance, draw, canvas: () => canvas };
+  window.Studio = { PRESETS, state: S, init, setSource, removeBg, aiBackground, generateFromText, autoEnhance, draw, canvas: () => canvas };
 })();
