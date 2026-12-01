@@ -600,16 +600,28 @@ Informations (n'invente aucun prix, aucune promotion ni coordonnée qui n'est pa
 - Promotion : ${d.promo || 'aucune'}
 - Contact : ${d.contact || 'non précisé'}
 Réponds uniquement en JSON : {"variants":[{"hook":"accroche courte","body":"description + appel à l'action","hashtags":["#..."]}]}`;
+    let lastErr;
+    for (const model of ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest']) {
+      try { return await geminiCall(model, prompt, d, key); } catch (e) { lastErr = e; if (!e.retry) throw e; }
+    }
+    throw lastErr;
+  }
+  async function geminiCall(model, prompt, d, key) {
     const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 25000);
     let r;
     try {
-      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent', {
+      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, signal: ctrl.signal,
         body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.9, responseMimeType: 'application/json', maxOutputTokens: 1500 } }),
       });
     } catch (e) { throw new Error(e.name === 'AbortError' ? 'Google طول بزاف' : 'ما قدرناش نوصلو لـ Google'); }
     finally { clearTimeout(t); }
-    if (!r.ok) throw new Error(r.status === 429 ? 'سالات الحصة المجانية ديال الحساب ديالك، عاود من بعد' : r.status === 400 || r.status === 403 ? 'المفتاح ماشي صحيح، تأكد منو' : 'خطأ ف Google (' + r.status + ')');
+    if (!r.ok) {
+      let msg = ''; try { msg = (await r.json()).error.message || ''; } catch {}
+      const badKey = /API key not valid|API_KEY_INVALID/i.test(msg);
+      const e = new Error(badKey ? 'المفتاح ماشي صحيح، كوبيه كامل من جديد' : r.status === 429 ? 'سالات الحصة المجانية ديال الحساب ديالك ولا هاد الموديل ما متوفرش، عاود من بعد' : 'Google قال: ' + (msg || r.status));
+      e.retry = !badKey && (r.status === 404 || r.status === 429 || r.status === 403 || r.status === 400); throw e;
+    }
     const j = await r.json();
     const text = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
     let parsed; try { parsed = JSON.parse(text.replace(/^```(json)?|```$/g, '').trim()); } catch { throw new Error('الجواب ديال Google ما تقراش'); }
@@ -627,7 +639,7 @@ Réponds uniquement en JSON : {"variants":[{"hook":"accroche courte","body":"des
     function busyKey(on) { const b = $('#key-paste'); b.disabled = on; b.querySelector('small').textContent = on ? 'كنجربو…' : 'لصق المفتاح'; }
     async function trySave(k) {
       k = (k || '').trim();
-      if (!/^[A-Za-z0-9_\-]{30,60}$/.test(k)) return showError('ما لقيناش مفتاح صحيح. ف Google كليكي على 📋 حدا المفتاح، ومن بعد رجع وكليكي «لصق».');
+      if (!/^\S{20,200}$/.test(k)) return showError('ما لقيناش مفتاح صحيح. ف Google كليكي على 📋 حدا المفتاح، ومن بعد رجع وكليكي «لصق».');
       busyKey(true);
       try { await geminiDirect({ product: 'test', platform: 'whatsapp', language: 'darija', style: 'moderne' }, k); setUserKey(k); showError(''); toast('الذكاء الاصطناعي تفعل ✔'); }
       catch (e) { showError('ما خدمش المفتاح: ' + e.message); }
