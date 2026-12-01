@@ -144,6 +144,24 @@
         <label><input type="radio" name="language" value="ar" /><span>العربية</span></label>
         <label><input type="radio" name="language" value="fr" /><span>Français</span></label>
       </div></fieldset>
+      <section class="tool byok" id="byok">
+        <h3>✨ خلي الذكاء الاصطناعي يكتب ليك النص — بلاش، بالحساب ديالك</h3>
+        <p class="muted small" id="byok-state">ما مفعلش · كيتدار مرة وحدة</p>
+        <div class="big-steps" id="byok-steps">
+          <a class="big" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><span class="n">1</span><span class="ic">🔵</span><span>حل Google<br><small>دخل بالـ Gmail ديالك</small></span></a>
+          <div class="big info"><span class="n">2</span><span class="ic">🔑</span><span>كليكي على الزر الزرق<br><small>«Create API key» ← 📋 كوبي</small></span></div>
+          <button class="big" id="key-paste" type="button"><span class="n">3</span><span class="ic">📋</span><span>رجع هنا وكليكي<br><small>لصق المفتاح</small></span></button>
+        </div>
+        <details class="small manual"><summary>ما خدمش اللصق؟ لصقو بيدك</summary>
+          <div class="row">
+            <label class="visually-hidden" for="user-key">المفتاح ديالك</label>
+            <input type="password" id="user-key" autocomplete="off" spellcheck="false" placeholder="AIza…" dir="ltr" />
+            <button class="btn small" id="key-save" type="button">سجل</button>
+          </div>
+        </details>
+        <button class="btn ghost small" id="key-forget" type="button" hidden>مسح المفتاح من هاد التيليفون</button>
+        <p class="muted small">المفتاح كيبقى غير ف هاد التيليفون، وكتستعمل الحصة المجانية ديال حسابك ف Google. بلا مفتاح، التطبيق كيكتب النص بالنماذج الجاهزة.</p>
+      </section>
       <label class="check" id="ai-wrap" hidden><input type="checkbox" id="use-ai" checked /> كتب النص بالذكاء الاصطناعي <span class="muted">(حصة مجانية محدودة، وإلا سالات كنستعملو النماذج الجاهزة)</span></label>
       <div class="actions"><button class="btn ghost" data-back="3" type="button">→ رجع</button><button class="btn" id="generate" type="button">✨ صاوب البوبليكاسيون</button></div>
     </section>

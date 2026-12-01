@@ -110,16 +110,18 @@
 
   async function generateText(fresh) {
     const input = { ...state.info, platform: state.platform, language: state.language, style: state.style };
-    const useAI = state.aiAvailable && $('#use-ai').checked;
+    const userKey = getUserKey();
+    const useAI = (state.aiAvailable || !!userKey) && $('#use-ai').checked;
     $('#text-source').textContent = useAI ? 'كنكتبو النص…' : '';
     let variants, source = 'templates', note = '';
     if (useAI) {
       try {
+        if (userKey) { variants = await geminiDirect(input, userKey); source = 'ai'; throw 'done'; }
         const r = await fetch('api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.error || 'الذكاء الاصطناعي ما خدامش دابا');
         variants = j.variants; source = 'ai';
-      } catch (e) { note = ` (الذكاء الاصطناعي ما خدمش: ${e.message})`; }
+      } catch (e) { if (e !== 'done') note = ` (الذكاء الاصطناعي ما خدمش: ${e.message})`; }
     }
     if (!variants) {
       variants = PostTemplates.generate(input);
@@ -476,6 +478,7 @@
     $('#to4').onclick = () => { if (validateInfo()) goTo(4); };
     $('#info').addEventListener('submit', (e) => { e.preventDefault(); $('#to4').click(); });
     bindStudio();
+    bindKey();
     $$('[data-back]').forEach((b) => (b.onclick = () => goTo(+b.dataset.back)));
     $('#generate').onclick = async () => {
       if (!state.source) return goTo(1);
@@ -516,7 +519,7 @@
       for (const [id, v] of Object.entries({ 'l-photo': 'first', 'l-align': 'center', 'l-zoom': 1, 'l-ox': 0, 'l-oy': 0, 'l-ty': 0, 'l-ts': 1 })) $('#' + id).value = v;
       goTo(1);
     };
-    fetch('api/status').then((r) => (r.ok ? r.json() : {})).then((j) => { state.aiAvailable = !!j.ai; $('#ai-wrap').hidden = !j.ai; $('#ai-bg-box').hidden = !j.images; }).catch(() => {});
+    fetch('api/status').then((r) => (r.ok ? r.json() : {})).then((j) => { state.aiAvailable = !!j.ai; syncKeyUI(); $('#ai-bg-box').hidden = !j.images; }).catch(() => {});
   }
 
 
@@ -576,6 +579,71 @@
     $('#s-reflection').addEventListener('change', (e) => { Studio.state.reflection = e.target.checked; Studio.draw(); });
     syncStudioUI();
   }
+
+
+  // ---------- الذكاء الاصطناعي بالمفتاح ديال المستعمل (كيبقى ف الجهاز) ----------
+  const KEY_STORE = 'postify.geminiKey';
+  function getUserKey() { try { return localStorage.getItem(KEY_STORE) || ''; } catch { return ''; } }
+  function setUserKey(k) { try { k ? localStorage.setItem(KEY_STORE, k) : localStorage.removeItem(KEY_STORE); } catch {} }
+  const LANG_NAMES = { fr: 'français', darija: 'darija marocaine écrite en lettres arabes (pas en lettres latines)', ar: 'arabe standard moderne' };
+  const PLAT_NAMES = { instagram: 'Instagram (8 à 12 hashtags pertinents, emojis modérés)', facebook: 'Facebook (texte un peu plus descriptif, 3 à 5 hashtags)', whatsapp: 'WhatsApp (court, direct, aucun hashtag, invitation à répondre)' };
+  async function geminiDirect(d, key) {
+    const prompt = `Tu es un rédacteur publicitaire pour les petites entreprises au Maroc.
+Écris 3 variantes différentes d'une publication pour ${PLAT_NAMES[d.platform] || PLAT_NAMES.instagram}.
+Langue : ${LANG_NAMES[d.language] || LANG_NAMES.fr}. Ton / style : ${d.style}.
+Informations (n'invente aucun prix, aucune promotion ni coordonnée qui n'est pas donnée) :
+- Entreprise : ${d.business || 'non précisé'}
+- Ville : ${d.city || 'non précisée'}
+- Produit / service : ${d.product}
+- Description : ${d.description || 'aucune'}
+- Prix : ${d.price ? d.price + ' DH' : 'non précisé'}
+- Promotion : ${d.promo || 'aucune'}
+- Contact : ${d.contact || 'non précisé'}
+Réponds uniquement en JSON : {"variants":[{"hook":"accroche courte","body":"description + appel à l'action","hashtags":["#..."]}]}`;
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 25000);
+    let r;
+    try {
+      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, signal: ctrl.signal,
+        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.9, responseMimeType: 'application/json', maxOutputTokens: 1500 } }),
+      });
+    } catch (e) { throw new Error(e.name === 'AbortError' ? 'Google طول بزاف' : 'ما قدرناش نوصلو لـ Google'); }
+    finally { clearTimeout(t); }
+    if (!r.ok) throw new Error(r.status === 429 ? 'سالات الحصة المجانية ديال الحساب ديالك، عاود من بعد' : r.status === 400 || r.status === 403 ? 'المفتاح ماشي صحيح، تأكد منو' : 'خطأ ف Google (' + r.status + ')');
+    const j = await r.json();
+    const text = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
+    let parsed; try { parsed = JSON.parse(text.replace(/^```(json)?|```$/g, '').trim()); } catch { throw new Error('الجواب ديال Google ما تقراش'); }
+    const v = (parsed.variants || []).slice(0, 3).map((x) => ({ hook: String(x.hook || '').slice(0, 200), body: String(x.body || '').slice(0, 1500), hashtags: d.platform === 'whatsapp' ? [] : (Array.isArray(x.hashtags) ? x.hashtags.slice(0, 15).map(String) : []) })).filter((x) => x.hook || x.body);
+    if (!v.length) throw new Error('ما وصلات حتى نسخة');
+    return v;
+  }
+  function syncKeyUI() {
+    const has = !!getUserKey();
+    $('#byok-state').textContent = has ? '✔ مفعل — الذكاء الاصطناعي غادي يكتب ليك النص' : 'ما مفعلش · كيتدار مرة وحدة'; $('#byok').classList.toggle('done', has);
+    $('#key-forget').hidden = !has; $('#user-key').value = '';
+    $('#ai-wrap').hidden = !(has || state.aiAvailable);
+  }
+  function bindKey() {
+    function busyKey(on) { const b = $('#key-paste'); b.disabled = on; b.querySelector('small').textContent = on ? 'كنجربو…' : 'لصق المفتاح'; }
+    async function trySave(k) {
+      k = (k || '').trim();
+      if (!/^[A-Za-z0-9_\-]{30,60}$/.test(k)) return showError('ما لقيناش مفتاح صحيح. ف Google كليكي على 📋 حدا المفتاح، ومن بعد رجع وكليكي «لصق».');
+      busyKey(true);
+      try { await geminiDirect({ product: 'test', platform: 'whatsapp', language: 'darija', style: 'moderne' }, k); setUserKey(k); showError(''); toast('الذكاء الاصطناعي تفعل ✔'); }
+      catch (e) { showError('ما خدمش المفتاح: ' + e.message); }
+      finally { busyKey(false); syncKeyUI(); }
+    }
+    $('#key-paste').onclick = async () => {
+      let t = '';
+      try { t = await navigator.clipboard.readText(); }
+      catch { $('.manual').open = true; $('#user-key').focus(); return showError('التيليفون ما خلاناش نقراو اللي كوبيتي. لصقو بيدك ف الخانة لتحت.'); }
+      trySave(t);
+    };
+    $('#key-save').onclick = () => trySave($('#user-key').value);
+    $('#key-forget').onclick = () => { setUserKey(''); syncKeyUI(); toast('المفتاح تمسح من هاد التيليفون'); };
+    syncKeyUI();
+  }
+
 
   if (!CanvasRenderingContext2D.prototype.roundRect) {
     CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };

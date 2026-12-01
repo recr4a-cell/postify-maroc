@@ -46,7 +46,7 @@ textarea { resize: vertical; }
 fieldset { border: 0; padding: 0; margin: 0 0 1rem; } legend { font-weight: 600; margin-bottom: .4rem; }
 .seg { display: flex; flex-wrap: wrap; gap: .5rem; }
 .seg label { flex-direction: row; font-weight: 400; }
-.seg input, .styles input { position: absolute; opacity: 0; }
+.seg input, .styles input { position: absolute; opacity: 0; width: 1px; height: 1px; padding: 0; }
 .seg span { padding: .55rem 1rem; border: 1px solid #cfc6b6; border-radius: 999px; cursor: pointer; background: #fff; }
 .seg input:checked + span { background: var(--green); color: #fff; border-color: var(--green); }
 .styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .6rem; }
@@ -111,3 +111,19 @@ input[type=range] { direction: ltr; }
 
 .top-actions { display: flex; gap: .4rem; }
 .top .btn:not(.ghost) { background: #f2b84b; border-color: #f2b84b; color: #1d2321; }
+
+.byok ol { padding-inline-start: 1.2rem; margin: .5rem 0; }
+.byok .row { display: flex; gap: .4rem; align-items: center; }
+.byok .row input { flex: 1; }
+.byok summary h3 { margin-inline-end: .4rem; }
+
+.byok { background: #f4faf7; border-color: #b9dccf; }
+.big-steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .5rem; margin: .6rem 0; }
+.big { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .2rem; padding: .8rem .4rem; border-radius: 14px; border: 2px solid var(--green); background: #fff; color: var(--ink); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; min-height: 120px; }
+.big.info { border-style: dashed; cursor: default; }
+.big .n { background: var(--green); color: #fff; border-radius: 50%; width: 1.7rem; height: 1.7rem; display: grid; place-items: center; }
+.big .ic { font-size: 1.8rem; } .big small { font-weight: 400; color: var(--muted); }
+button.big:hover, a.big:hover { background: #eef6f3; }
+.manual { margin: .3rem 0; } .manual summary { cursor: pointer; color: var(--green); }
+.byok.done .big-steps, .byok.done .manual { display: none; }
+@media (max-width: 420px) { .big { min-height: 110px; font-size: .9rem; } }
