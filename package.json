@@ -4,8 +4,8 @@
   "private": true,
   "description": "Transformer une photo de produit en poster et texte prêts à publier (Maroc).",
   "scripts": {
-    "start": "node server.js",
-    "check": "node --check server.js && node --check lib/ai.js && node --check api/generate.js && node --check public/app.js && node --check public/studio.js && node --check public/templates.js && node test/templates.test.js"
+    "start": "node local-server.js",
+    "check": "node --check local-server.js && node --check lib/ai.js && node --check api/generate.js && node --check public/app.js && node --check public/studio.js && node --check public/templates.js && node test/templates.test.js"
   },
   "engines": { "node": ">=18" },
   "license": "AGPL-3.0-only"
