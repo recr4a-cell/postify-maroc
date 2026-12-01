@@ -583,7 +583,7 @@
         if (!Studio.state.cutout) { busy(true, 'كنحيدو الخلفية الأول…', null); await Studio.removeBg((t, p) => busy(true, t + '…', p)); }
         busy(true, 'كنصاوبو الديكور (20-40 ثانية)…', null);
         const key = getUserKey();
-        await Studio.generateFromText(desc, style, key ? (t) => geminiTranslate(t, key) : null);
+        await Studio.generateFromText(desc, style, (t) => (key ? geminiTranslate(t, key).catch(() => freeTranslate(t)) : freeTranslate(t)));
         syncStudioUI(); toast('الديكور واجد ✔');
       } catch (e) { console.error(e); showError(e.message || 'وقع مشكل، عاود.'); }
       finally { busy(false); }
@@ -655,6 +655,17 @@ Réponds uniquement en JSON : {"variants":[{"hook":"accroche courte","body":"des
       if (out) return out;
     }
     throw new Error('translate failed');
+  }
+  async function freeTranslate(text) { // ترجمة بلاش بلا حساب (Pollinations text)
+    const q = 'Translate this Moroccan darija description of a product photo background into a short vivid English image description (max 40 words). Setting only, no product. Reply with the English description only: ' + text;
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 30000);
+    try {
+      const r = await fetch('https://text.pollinations.ai/' + encodeURIComponent(q), { signal: ctrl.signal });
+      if (!r.ok) throw new Error('translate ' + r.status);
+      const out = (await r.text()).trim();
+      if (!out || /[؀-ۿ]/.test(out) || out.length > 400) throw new Error('bad translation');
+      return out;
+    } finally { clearTimeout(t); }
   }
   function syncKeyUI() {
     const has = !!getUserKey();
