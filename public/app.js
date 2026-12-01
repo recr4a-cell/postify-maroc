@@ -583,7 +583,7 @@
         if (!Studio.state.cutout) { busy(true, 'كنحيدو الخلفية الأول…', null); await Studio.removeBg((t, p) => busy(true, t + '…', p)); }
         busy(true, 'كنصاوبو الديكور (20-40 ثانية)…', null);
         const key = getUserKey();
-        await Studio.generateFromText(desc, style, (t) => (key ? geminiTranslate(t, key).catch(() => freeTranslate(t)) : freeTranslate(t)));
+        await Studio.generateFromText(desc, style, (t) => (key ? geminiTranslate(t, key).catch(() => freeTranslate(t)) : freeTranslate(t)), (n) => busy(true, `الخدمة عامرة، كنعاودو (محاولة ${n}/3)…`, null));
         syncStudioUI(); toast('الديكور واجد ✔');
       } catch (e) { console.error(e); showError(e.message || 'وقع مشكل، عاود.'); }
       finally { busy(false); }

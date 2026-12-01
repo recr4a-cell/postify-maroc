@@ -92,18 +92,27 @@
     minimaliste: 'minimalist, plain soft pastel backdrop, lots of empty space, soft even light',
     promotionnel: 'bold vibrant colorful energetic backdrop, high contrast, festive',
   };
-  async function generateFromText(desc, style, translate) {
+  async function generateFromText(desc, style, translate, onWait) {
     let scene = desc;
     if (translate) { try { scene = await translate(desc); } catch (e) { console.warn('translate failed', e); } }
     const prompt = `Professional product photography background: ${scene}. ${STYLE_HINTS[style] || ''}. Empty flat surface in the lower center to place a product, no product, no people, no text, no logo, shallow depth of field, photorealistic, high detail, commercial advertising photo.`;
-    const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt.slice(0, 900)) + '?width=1024&height=1024&nologo=true&model=flux&seed=' + Math.floor(Math.random() * 1e6);
-    const img = await new Promise((res, rej) => {
+    const load = (seed) => new Promise((res, rej) => {
+      const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt.slice(0, 900)) + '?width=1024&height=1024&nologo=true&model=flux&seed=' + seed;
       const i = new Image(); i.crossOrigin = 'anonymous';
-      const t = setTimeout(() => rej(new Error('الخدمة طولات بزاف، عاود من بعد شوية')), 90000);
+      const t = setTimeout(() => rej(new Error('timeout')), 90000);
       i.onload = () => { clearTimeout(t); res(i); };
-      i.onerror = () => { clearTimeout(t); rej(new Error('ما قدرناش نصاوبو الديكور دابا (الخدمة مشغولة). تسنى 15 ثانية وعاود')); };
+      i.onerror = () => { clearTimeout(t); rej(new Error('error')); };
       i.src = url;
     });
+    let img = null;
+    for (let attempt = 1; attempt <= 3 && !img; attempt++) {
+      if (attempt > 1) { onWait && onWait(attempt); await new Promise((r) => setTimeout(r, 16000)); } // الخدمة المجانية: طلب كل 15 ثانية
+      try {
+        const i = await load(Math.floor(Math.random() * 1e6));
+        if (i.naturalWidth === 1024 && i.naturalHeight === 1024) img = i; // صورة «Busy right now» كتجي بحجم آخر
+      } catch (e) { /* نعاودو */ }
+    }
+    if (!img) throw new Error('الخدمة المجانية ديال الصور عامرة دابا. تسنى دقيقة وعاود، ولا ستعمل الديكورات الجاهزة.');
     S.aiImg = img; S.bg = 'ai'; draw();
   }
 
