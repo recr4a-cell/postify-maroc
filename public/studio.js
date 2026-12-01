@@ -31,7 +31,6 @@
   let lib;
   async function removeBg(progress) {
     if (!S.source) throw new Error('حط تصويرة الأول.');
-    lib = lib || (await import(BG_LIB));
     // نصغرو التصويرة (max 1024px) باش التيليفون ما يتبلوكاش
     const MAX = 1024, sc = Math.min(1, MAX / Math.max(S.source.width, S.source.height));
     const small = document.createElement('canvas'); small.width = Math.round(S.source.width * sc); small.height = Math.round(S.source.height * sc);
@@ -44,13 +43,26 @@
       progress: (key, cur, total) => progress && total && progress(key.startsWith('fetch') ? 'كيتشارجا الموديل (مرة وحدة)' : 'كنحيد الخلفية', Math.round((cur / total) * 100)),
     };
     let blob;
-    try { blob = await lib.removeBackground(input, { ...cfg, proxyToWorker: true }); } // الحساب ف الخلفية، الشاشة ما كتبلوكاش
-    catch (e) { console.warn('worker failed, fallback', e); blob = await lib.removeBackground(input, cfg); }
+    try { blob = await inWorker(input, cfg.progress); }
+    catch (e) { console.warn('worker failed, fallback', e); lib = lib || (await import(BG_LIB)); blob = await lib.removeBackground(input, cfg); }
     const img = await loadImg(URL.createObjectURL(blob));
     S.cutout = trim(img);
     if (S.bg === 'original') S.bg = 'preset';
     autoEnhance(false);
     draw();
+  }
+  function inWorker(input, progress) {
+    return new Promise((resolve, reject) => {
+      let w;
+      try { w = new Worker('bg-worker.js', { type: 'module' }); } catch (e) { return reject(e); }
+      w.onmessage = (e) => {
+        const m = e.data;
+        if (m.type === 'progress') progress && progress(m.key, m.cur, m.total);
+        else { w.terminate(); m.type === 'done' ? resolve(m.blob) : reject(new Error(m.message)); }
+      };
+      w.onerror = (e) => { w.terminate(); reject(new Error(e.message || 'worker error')); };
+      w.postMessage(input);
+    });
   }
   function toCanvas(img) { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); return c; }
   function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
