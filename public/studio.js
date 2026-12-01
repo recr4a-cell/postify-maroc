@@ -32,12 +32,20 @@
   async function removeBg(progress) {
     if (!S.source) throw new Error('حط تصويرة الأول.');
     lib = lib || (await import(BG_LIB));
-    const input = S.sourceBlob || (await new Promise((r) => toCanvas(S.source).toBlob(r, 'image/png')));
-    const blob = await lib.removeBackground(input, {
+    // نصغرو التصويرة (max 1024px) باش التيليفون ما يتبلوكاش
+    const MAX = 1024, sc = Math.min(1, MAX / Math.max(S.source.width, S.source.height));
+    const small = document.createElement('canvas'); small.width = Math.round(S.source.width * sc); small.height = Math.round(S.source.height * sc);
+    small.getContext('2d').drawImage(S.source, 0, 0, small.width, small.height);
+    const input = await new Promise((r) => small.toBlob(r, 'image/jpeg', 0.92));
+    await new Promise((r) => setTimeout(r, 50)); // نخليو الشاشة تبين «كنخدم» قبل الحساب
+    const cfg = {
       model: 'isnet_quint8',
       output: { format: 'image/png' },
       progress: (key, cur, total) => progress && total && progress(key.startsWith('fetch') ? 'كيتشارجا الموديل (مرة وحدة)' : 'كنحيد الخلفية', Math.round((cur / total) * 100)),
-    });
+    };
+    let blob;
+    try { blob = await lib.removeBackground(input, { ...cfg, proxyToWorker: true }); } // الحساب ف الخلفية، الشاشة ما كتبلوكاش
+    catch (e) { console.warn('worker failed, fallback', e); blob = await lib.removeBackground(input, cfg); }
     const img = await loadImg(URL.createObjectURL(blob));
     S.cutout = trim(img);
     if (S.bg === 'original') S.bg = 'preset';
