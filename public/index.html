@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar-MA" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Postify — صاوب بوبليكاسيون احترافية للمنتوج ديالك</title>
+  <meta name="description" content="حط تصويرة المنتوج ديالك وخد بوستر احترافي ونص واجد لإنستغرام وفيسبوك وواتساب. بلاش." />
+  <meta name="theme-color" content="#0f5c4d" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Postify" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Playfair+Display:wght@600;800&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true">✦</span> Postify <small>المغرب</small></div>
+    <div class="top-actions"><button class="btn small" id="install" type="button" hidden>📲 نصب التطبيق</button><button class="btn ghost small" id="restart" type="button">↺ بدا من جديد</button></div>
+  </header>
+
+  <main>
+    <section class="intro" id="intro">
+      <h1>المنتوج ديالك، واجد للنشر ف دقيقتين</h1>
+      <p>حط تصويرة، نحيدو ليها الخلفية ونديرو ليها ديكور احترافي، ومن بعد كتاخد بوستر ونص واجدين لإنستغرام، فيسبوك ولا واتساب. بلاش وبلا تسجيل.</p>
+      <div class="examples">
+        <p class="muted">ما عندكش تصويرة دابا؟ جرب مثال:</p>
+        <div id="examples" class="chips"></div>
+      </div>
+    </section>
+
+    <ol class="stepper" aria-label="المراحل">
+      <li data-step="1" class="active"><span>1</span> التصويرة</li>
+      <li data-step="2"><span>2</span> الستوديو</li>
+      <li data-step="3"><span>3</span> المعلومات</li>
+      <li data-step="4"><span>4</span> الستيل</li>
+      <li data-step="5"><span>5</span> النتيجة</li>
+    </ol>
+
+    <div id="error" class="alert" role="alert" hidden></div>
+
+    <!-- 1 -->
+    <section class="card step" id="step-1" aria-labelledby="h1">
+      <h2 id="h1">1. حط تصويرة المنتوج ديالك</h2>
+      <label class="drop" id="drop" for="file">
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp" />
+        <span class="drop-icon" aria-hidden="true">📷</span>
+        <strong>صور ولا ختار تصويرة</strong>
+        <span class="muted">JPG، PNG ولا WEBP — حتى 15 ميگا. تقدر حتى تجرها لهنا.</span>
+      </label>
+      <img id="preview" alt="التصويرة لي ختاريتي" hidden />
+      <p class="muted small">نصيحة: صور المنتوج ف بلاصة فيها الضو، وخليه واضح ف الوسط.</p>
+      <div class="actions"><button class="btn" id="to2" type="button" disabled>كمل ←</button></div>
+    </section>
+
+    <!-- 2 الستوديو -->
+    <section class="card step" id="step-2" aria-labelledby="h2s" hidden>
+      <h2 id="h2s">2. الستوديو: خلي التصويرة تبان احترافية</h2>
+      <div class="studio">
+        <div class="canvas-wrap"><canvas id="studio-canvas" role="img" aria-label="معاينة التصويرة"></canvas>
+          <div class="busy" id="studio-busy" hidden><div class="spinner"></div><p id="busy-text">كنخدم…</p><progress id="busy-bar" max="100"></progress></div>
+        </div>
+        <div class="studio-tools">
+          <div class="tool">
+            <h3>أ. حيد الخلفية</h3>
+            <p class="muted small">كيتدار ف التيليفون ديالك نيت، والتصويرة ما كتخرجش. أول مرة كيتشارجا موديل (حوالي 40 ميگا).</p>
+            <button class="btn" id="remove-bg" type="button">✂️ حيد الخلفية</button>
+          </div>
+          <div class="tool" id="bg-tools">
+            <h3>ب. ختار الديكور</h3>
+            <div class="presets" id="presets"></div>
+            <label id="color-wrap" hidden>اللون<input type="color" id="bg-color" value="#e9c46a" /></label>
+            <div class="ai-box" id="ai-bg-box" hidden>
+              <label>زيد وصف (اختياري)<input id="ai-extra" maxlength="120" placeholder="مثلا: ورود، ضو د الصباح، طابلة رخام" /></label>
+              <button class="btn ghost" id="ai-bg" type="button">✨ ولّد ديكور بالذكاء الاصطناعي</button>
+              <p class="muted small">كيولد غير الديكور. المنتوج ديالك كيبقى هو هو.</p>
+            </div>
+          </div>
+          <details class="tool" open>
+            <summary><h3>ج. الضو والألوان</h3></summary>
+            <button class="btn ghost small" id="auto" type="button">🪄 تحسين أوتوماتيكي</button>
+            <div class="grid tight">
+              <label>الضو <input type="range" id="s-brightness" min="0.6" max="1.6" step="0.02" /></label>
+              <label>الكونطراست <input type="range" id="s-contrast" min="0.7" max="1.5" step="0.02" /></label>
+              <label>قوة الألوان <input type="range" id="s-saturation" min="0" max="1.8" step="0.02" /></label>
+              <label>بارد ↔ دافي <input type="range" id="s-warmth" min="-0.5" max="0.5" step="0.02" /></label>
+            </div>
+          </details>
+          <details class="tool" id="place-tools">
+            <summary><h3>د. بلاصة المنتوج والظل</h3></summary>
+            <div class="grid tight">
+              <label>الحجم <input type="range" id="s-scale" min="0.4" max="1.4" step="0.02" /></label>
+              <label>يمين ↔ يسار <input type="range" id="s-x" min="-1" max="1" step="0.02" /></label>
+              <label>الفوق ↕ التحت <input type="range" id="s-y" min="-1" max="1" step="0.02" /></label>
+              <label>الظل <input type="range" id="s-shadow" min="0" max="1" step="0.05" /></label>
+              <label class="check"><input type="checkbox" id="s-reflection" /> انعكاس تحت المنتوج</label>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div class="actions"><button class="btn ghost" data-back="1" type="button">→ رجع</button><button class="btn" id="to3" type="button">كمل ←</button></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="card step" id="step-3" aria-labelledby="h3i" hidden>
+      <h2 id="h3i">3. عطينا معلومات على العرض ديالك</h2>
+      <form id="info" class="grid" novalidate>
+        <label>سمية المنتوج ولا الخدمة *<input name="product" required maxlength="80" placeholder="مثلا: زيت أركان بيو 100 مل" /></label>
+        <label>سمية المحل ولا الشركة<input name="business" maxlength="60" placeholder="مثلا: تعاونية تيفاوت" /></label>
+        <label>الثمن (درهم)<input name="price" inputmode="decimal" maxlength="15" placeholder="مثلا: 120" /></label>
+        <label>البروموسيون<input name="promo" maxlength="60" placeholder="مثلا: 20%- هاد الويكاند" /></label>
+        <label>المدينة<input name="city" maxlength="40" placeholder="مثلا: الصويرة" /></label>
+        <label>التواصل<input name="contact" maxlength="80" placeholder="مثلا: 06 12 34 56 78 · @الحساب" /></label>
+        <label class="full">وصف قصير<textarea name="description" rows="3" maxlength="300" placeholder="مثلا: معصور على البارد، طبيعي 100%، مزيان للشعر والبشرة."></textarea></label>
+      </form>
+      <div class="actions"><button class="btn ghost" data-back="2" type="button">→ رجع</button><button class="btn" id="to4" type="button">كمل ←</button></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="card step" id="step-4" aria-labelledby="h4s" hidden>
+      <h2 id="h4s">4. ختار البلاتفورم، الفورما والستيل</h2>
+      <fieldset><legend>البلاتفورم</legend><div class="seg">
+        <label><input type="radio" name="platform" value="instagram" checked /><span>إنستغرام</span></label>
+        <label><input type="radio" name="platform" value="facebook" /><span>فيسبوك</span></label>
+        <label><input type="radio" name="platform" value="whatsapp" /><span>واتساب</span></label>
+      </div></fieldset>
+      <fieldset><legend>الفورما</legend><div class="seg">
+        <label><input type="radio" name="format" value="square" checked /><span>▢ بوست مربع</span></label>
+        <label><input type="radio" name="format" value="story" /><span>▯ ستوري</span></label>
+        <label><input type="radio" name="format" value="landscape" /><span>▭ عرضي</span></label>
+      </div></fieldset>
+      <fieldset><legend>ستيل البوستر</legend><div class="styles">
+        <label><input type="radio" name="style" value="elegant" /><span class="sw sw-elegant"></span>أنيق</label>
+        <label><input type="radio" name="style" value="moderne" checked /><span class="sw sw-moderne"></span>عصري</label>
+        <label><input type="radio" name="style" value="traditionnel" /><span class="sw sw-traditionnel"></span>تقليدي مغربي</label>
+        <label><input type="radio" name="style" value="minimaliste" /><span class="sw sw-minimaliste"></span>بسيط</label>
+        <label><input type="radio" name="style" value="promotionnel" /><span class="sw sw-promotionnel"></span>بروموسيون</label>
+      </div></fieldset>
+      <fieldset><legend>لغة النص</legend><div class="seg">
+        <label><input type="radio" name="language" value="darija" checked /><span>الدارجة</span></label>
+        <label><input type="radio" name="language" value="ar" /><span>العربية</span></label>
+        <label><input type="radio" name="language" value="fr" /><span>Français</span></label>
+      </div></fieldset>
+      <label class="check" id="ai-wrap" hidden><input type="checkbox" id="use-ai" checked /> كتب النص بالذكاء الاصطناعي <span class="muted">(حصة مجانية محدودة، وإلا سالات كنستعملو النماذج الجاهزة)</span></label>
+      <div class="actions"><button class="btn ghost" data-back="3" type="button">→ رجع</button><button class="btn" id="generate" type="button">✨ صاوب البوبليكاسيون</button></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="step" id="step-5" aria-labelledby="h5" hidden>
+      <h2 id="h5" class="visually-hidden">5. النتيجة</h2>
+      <div class="result">
+        <div class="card poster-card">
+          <div class="canvas-wrap"><canvas id="canvas" role="img" aria-label="البوستر"></canvas></div>
+          <div class="actions wrap">
+            <button class="btn" id="dl-png" type="button">⬇ PNG</button>
+            <button class="btn" id="dl-jpg" type="button">⬇ JPG</button>
+            <button class="btn ghost" id="share" type="button" hidden>↗ بارطاجي</button>
+          </div>
+          <details class="editor" open>
+            <summary>بدل البوستر</summary>
+            <div class="grid">
+              <label>العنوان<input id="e-title" maxlength="80" /></label>
+              <label>جملة قصيرة<input id="e-tagline" maxlength="100" /></label>
+              <label>الثمن لي كيبان<input id="e-price" maxlength="30" /></label>
+              <label>بادج البروموسيون<input id="e-promo" maxlength="40" /></label>
+              <label>سمية المحل<input id="e-business" maxlength="60" /></label>
+              <label>التواصل<input id="e-contact" maxlength="80" /></label>
+              <label>لون الخلفية<input type="color" id="c-bg" /></label>
+              <label>لون الكتابة<input type="color" id="c-text" /></label>
+              <label>لون الأكسيسوار<input type="color" id="c-accent" /></label>
+              <label>بلاصة التصويرة
+                <select id="l-photo"><option value="first">الفوق / الجنب الأول</option><option value="second">التحت / الجنب الثاني</option><option value="full">الشاشة كاملة</option></select>
+              </label>
+              <label>ترتيب الكتابة
+                <select id="l-align"><option value="center">ف الوسط</option><option value="right">على اليمين</option><option value="left">على اليسار</option></select>
+              </label>
+              <label>زوم التصويرة <input type="range" id="l-zoom" min="1" max="2.5" step="0.05" value="1" /></label>
+              <label>حرك التصويرة ↔ <input type="range" id="l-ox" min="-1" max="1" step="0.05" value="0" /></label>
+              <label>حرك التصويرة ↕ <input type="range" id="l-oy" min="-1" max="1" step="0.05" value="0" /></label>
+              <label>بلاصة الكتابة ↕ <input type="range" id="l-ty" min="-1" max="1" step="0.05" value="0" /></label>
+              <label>حجم الكتابة <input type="range" id="l-ts" min="0.7" max="1.4" step="0.05" value="1" /></label>
+            </div>
+          </details>
+        </div>
+
+        <div class="card text-card">
+          <h3>نص البوبليكاسيون</h3>
+          <p class="muted" id="text-source" aria-live="polite"></p>
+          <div class="tabs" role="tablist" id="variant-tabs"></div>
+          <label class="visually-hidden" for="post-text">نص البوبليكاسيون</label>
+          <textarea id="post-text" rows="12"></textarea>
+          <p class="muted small"><span id="char-count">0</span> حرف</p>
+          <div class="actions wrap">
+            <button class="btn" id="copy" type="button">📋 كوبي النص</button>
+            <button class="btn ghost" id="regen" type="button">↻ نسخ جداد</button>
+            <a class="btn ghost" id="wa" target="_blank" rel="noopener">واتساب</a>
+          </div>
+          <div class="actions"><button class="btn ghost" data-back="4" type="button">→ بدل الستيل</button><button class="btn ghost" data-back="2" type="button">→ رجع للستوديو</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer class="foot muted">التصاور ديالك كيتخدمو ف التيليفون ديالك. إلا ستعملتي الذكاء الاصطناعي، كيتصيفط غير النص (لـ Google Gemini) ولا وصف الديكور (لـ Cloudflare)، ماشي التصويرة.</footer>
+  <script src="templates.js"></script>
+  <script src="studio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
